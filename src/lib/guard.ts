@@ -13,10 +13,37 @@ import { Redis } from "@upstash/redis";
 import { LIMITS } from "@/config/site";
 import type { Estimate } from "./estimate";
 
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? Redis.fromEnv()
-    : null;
+/**
+ * Find the Redis connection settings. They can arrive under different names:
+ *  - UPSTASH_REDIS_REST_URL / _TOKEN       (created on upstash.com)
+ *  - KV_REST_API_URL / _TOKEN              (Vercel storage integration)
+ *  - <prefix>_KV_REST_API_URL / _TOKEN     (Vercel integration with a custom prefix,
+ *                                           e.g. wise_storage_KV_REST_API_URL)
+ * The read-only token is deliberately never used: rate limits need to write.
+ */
+export function findRedisConfig(env: Record<string, string | undefined>): { url: string; token: string } | null {
+  if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
+    return { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN };
+  }
+  const urlKey = Object.keys(env).find((k) => k.endsWith("KV_REST_API_URL") && env[k]);
+  if (!urlKey) return null;
+  const token = env[urlKey.replace(/URL$/, "TOKEN")];
+  return token ? { url: env[urlKey]!, token } : null;
+}
+
+const redisConfig = findRedisConfig(process.env);
+const redis = redisConfig ? new Redis(redisConfig) : null;
+
+/** For the status endpoint: which store is active, and does it answer? */
+export async function storageStatus(): Promise<"redis" | "redis-error" | "memory"> {
+  if (!redis) return "memory";
+  try {
+    await redis.ping();
+    return "redis";
+  } catch {
+    return "redis-error";
+  }
+}
 
 /* ---------------- In-memory fallback store ---------------- */
 

@@ -64,3 +64,23 @@ describe("tokenize (teaching tokenizer)", () => {
     expect(tokenize(s).join("")).toBe(s);
   });
 });
+
+import { findRedisConfig } from "@/lib/guard";
+
+describe("findRedisConfig", () => {
+  it("finds Vercel integration settings with a custom prefix, ignoring the read-only token", () => {
+    expect(
+      findRedisConfig({
+        wise_storage_KV_REST_API_READ_ONLY_TOKEN: "ro",
+        wise_storage_KV_REST_API_TOKEN: "rw",
+        wise_storage_KV_REST_API_URL: "https://x.upstash.io",
+        wise_storage_REDIS_URL: "rediss://...",
+      }),
+    ).toEqual({ url: "https://x.upstash.io", token: "rw" });
+  });
+  it("prefers the standard Upstash names and returns null when nothing is set", () => {
+    expect(findRedisConfig({ UPSTASH_REDIS_REST_URL: "https://a", UPSTASH_REDIS_REST_TOKEN: "t", KV_REST_API_URL: "https://b", KV_REST_API_TOKEN: "u" }))
+      .toEqual({ url: "https://a", token: "t" });
+    expect(findRedisConfig({})).toBeNull();
+  });
+});

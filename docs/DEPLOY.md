@@ -39,6 +39,10 @@ From now on, every `git push` redeploys automatically.
 
 ## 4. Shared rate limits and budget: Upstash (5 min, important before sharing the link)
 
+**Easiest:** Vercel → project → **Storage → Upstash for Redis → Connect**. The settings are added automatically, with any name prefix you choose, and the site detects them.
+
+**Or manually:**
+
 Without this, each Vercel server instance counts limits separately, which is much weaker protection.
 
 1. upstash.com → sign up → **Create Database** (Redis, region: Europe, free plan).
@@ -86,4 +90,5 @@ Without this, each Vercel server instance counts limits separately, which is muc
 | Every answer says "Demo mode" | `ANTHROPIC_API_KEY` missing, or you didn't redeploy after adding it |
 | "The AI didn't respond in time" | Invalid key, or no credit left. Check Vercel → Logs |
 | "Bot check failed" | The domain isn't added to the Turnstile widget |
+| Storage not working | Open `/api/health` on your site: `storage` should say `redis` |
 | Rate limit hits too fast or too slow | Change `LIMITS` in `src/config/site.ts` |
