@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Colors are named by role, defined once, and swapped for dark mode.
+ * Look: warm paper + deep ink, with a saffron "token" accent.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f7f5ef;
+  --card: #fffdf8;
+  --line: #e6e1d4;
+  --ink: #15140f;
+  --ink-2: #4f4c43;
+  --ink-3: #8a8679;
+  --accent: #e0a12b; /* saffron: tokens, highlights */
+  --accent-ink: #8a5a00; /* accent-colored text that stays readable */
+  --accent-soft: #f6e7c4;
+  --good: #1f7a3d;
+  --warn: #a15c00;
+  --bad: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #12110e;
+    --card: #1b1a16;
+    --line: #2f2d27;
+    --ink: #f4f1e8;
+    --ink-2: #c4bfb1;
+    --ink-3: #8e897c;
+    --accent: #f0b443;
+    --accent-ink: #f3c467;
+    --accent-soft: #3a2f17;
+    --good: #5cc27f;
+    --warn: #f0a646;
+    --bad: #f07a72;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px; /* keep headings visible under the sticky nav */
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Token chips in the live counter */
+.tok {
+  border-radius: 4px;
+  padding: 1px 2px;
+  margin: 1px 0;
+  box-decoration-break: clone;
+}
+.tok:nth-child(4n + 1) { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+.tok:nth-child(4n + 2) { background: color-mix(in oklab, #4f8ef7 24%, transparent); }
+.tok:nth-child(4n + 3) { background: color-mix(in oklab, #3cb371 24%, transparent); }
+.tok:nth-child(4n + 4) { background: color-mix(in oklab, #d4609a 22%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
